@@ -1,0 +1,256 @@
+{
+  "id": "misebako-bigejia",
+  "name": {
+    "en-US": "Bigejia Price Feed",
+    "zh-CN": "货名单比价订阅（bigejia.json）",
+    "zh-HK": "貨名單比價訂閱（bigejia.json）"
+  },
+  "version": "0.1.0",
+  "apiVersion": 3,
+  "engines": {
+    "misebako": ">=0.1.45"
+  },
+  "description": {
+    "en-US": "External Misebako public feed plugin exporting /bigejia.json (bigejia.v1) for hmd.ngo with CNY FX conversion, fixed-price filtering, zh-CN title preference, and exact stock status mapping.",
+    "zh-CN": "货名单（hmd.ngo）外部公开订阅插件：在根目录输出 /bigejia.json（bigejia.v1），支持人民币汇率换算、非固定价格过滤、中文优先标题与精准库存状态映射。",
+    "zh-HK": "貨名單（hmd.ngo）外部公開訂閱外掛：在根目錄輸出 /bigejia.json（bigejia.v1），支援人民幣匯率換算、非固定價格過濾、中文優先標題與精準存貨狀態對映。"
+  },
+  "author": "Misebako",
+  "entry": "dist/index.js",
+  "capabilities": [
+    "feed"
+  ],
+  "feed": {
+    "path": "/bigejia.json",
+    "contentType": "application/json",
+    "cacheSeconds": 30
+  },
+  "configSchema": [
+    {
+      "key": "storeName",
+      "type": "text",
+      "label": {
+        "en-US": "Store Name Override",
+        "zh-CN": "展示店名覆盖",
+        "zh-HK": "顯示店名覆寫"
+      },
+      "description": {
+        "en-US": "Optional display name in bigejia.json. Leave blank to use the store's Chinese title.",
+        "zh-CN": "可选，覆盖 bigejia.json 中的 name 字段；留空则自动使用商店名称（优先简体中文）。",
+        "zh-HK": "可選，覆寫 bigejia.json 中的 name 欄位；留空則自動使用商店名稱（優先簡體中文）。"
+      },
+      "required": false
+    },
+    {
+      "key": "publicOrigin",
+      "type": "url",
+      "label": {
+        "en-US": "Public HTTPS Origin Override",
+        "zh-CN": "公开 HTTPS 站点地址覆盖",
+        "zh-HK": "公開 HTTPS 網站位址覆寫"
+      },
+      "description": {
+        "en-US": "Optional https:// origin used to build product links. Leave blank to use Misebako PUBLIC_ORIGIN.",
+        "zh-CN": "可选，用于拼接商品链接的 https:// 源地址；留空则使用主站 PUBLIC_ORIGIN。",
+        "zh-HK": "可選，用於拼接商品連結的 https:// 來源網址；留空則使用主站 PUBLIC_ORIGIN。"
+      },
+      "placeholder": "https://shop.example.com",
+      "required": false
+    },
+    {
+      "key": "fallbackCnyRate",
+      "type": "text",
+      "label": {
+        "en-US": "Fallback CNY Exchange Rate",
+        "zh-CN": "兜底人民币汇率",
+        "zh-HK": "後備人民幣匯率"
+      },
+      "description": {
+        "en-US": "Used only when the store base currency is not CNY and no unexpired host CNY FX rate is available (1 base unit = ? CNY). Leave blank to return HTTP 503 instead of reporting un-converted prices.",
+        "zh-CN": "仅在店铺主币种非 CNY 且站内无有效 CNY 汇率时生效（1 店铺主币种 = ? 人民币，如 7.25）。留空则在汇率不可用时返回 503，避免误报外币原价。",
+        "zh-HK": "僅在商店基本貨幣非 CNY 且站內無有效 CNY 匯率時生效（1 商店基本貨幣 = ? 人民幣，如 7.25）。留空則在匯率不可用時回傳 503，避免誤報外幣原價。"
+      },
+      "placeholder": "7.25",
+      "required": false
+    },
+    {
+      "key": "cnyRoundingMode",
+      "type": "select",
+      "label": {
+        "en-US": "CNY Conversion Rounding",
+        "zh-CN": "人民币换算舍入方式",
+        "zh-HK": "人民幣換算捨入方式"
+      },
+      "description": {
+        "en-US": "How converted CNY amounts are rounded to 2 decimal places when base currency is not CNY.",
+        "zh-CN": "主币种非 CNY 时，换算为人民币元（2 位小数）的舍入规则。",
+        "zh-HK": "基本貨幣非 CNY 時，換算為人民幣元（2 位小數）的捨入規則。"
+      },
+      "default": "store",
+      "options": [
+        {
+          "value": "store",
+          "label": {
+            "en-US": "Follow Store FX Rounding",
+            "zh-CN": "跟随商店 FX 舍入设置",
+            "zh-HK": "跟隨商店 FX 捨入設定"
+          }
+        },
+        {
+          "value": "ceil",
+          "label": {
+            "en-US": "Round Up (Ceil)",
+            "zh-CN": "向上取整到分",
+            "zh-HK": "向上取整至分"
+          }
+        },
+        {
+          "value": "half-up",
+          "label": {
+            "en-US": "Half Up",
+            "zh-CN": "四舍五入",
+            "zh-HK": "四捨五入"
+          }
+        },
+        {
+          "value": "half-even",
+          "label": {
+            "en-US": "Half Even",
+            "zh-CN": "银行家舍入",
+            "zh-HK": "銀行家捨入"
+          }
+        },
+        {
+          "value": "floor",
+          "label": {
+            "en-US": "Round Down (Floor)",
+            "zh-CN": "向下取整到分",
+            "zh-HK": "向下取整至分"
+          }
+        }
+      ]
+    },
+    {
+      "key": "useSalePrice",
+      "type": "boolean",
+      "label": {
+        "en-US": "Use Active Sale Price",
+        "zh-CN": "优先使用限时特惠价",
+        "zh-HK": "優先使用限時特惠價"
+      },
+      "description": {
+        "en-US": "Report the active public sale promotion price when lower than the regular unit price.",
+        "zh-CN": "开启后，有公开限时特惠活动时优先输出活动价。",
+        "zh-HK": "啟用後，有公開限時特惠活動時優先輸出活動價。"
+      },
+      "default": true
+    },
+    {
+      "key": "includeManual",
+      "type": "boolean",
+      "label": {
+        "en-US": "Include Manual Fulfillment Items",
+        "zh-CN": "包含手动发货商品",
+        "zh-HK": "包含手動發貨商品"
+      },
+      "description": {
+        "en-US": "Include fixed-price manual fulfillment SKUs (exported as in_stock without a stock count).",
+        "zh-CN": "包含固定价格的手动发货商品（输出为 in_stock，不提供 stock 数量）。",
+        "zh-HK": "包含固定價格的手動發貨商品（輸出為 in_stock，不提供 stock 數量）。"
+      },
+      "default": true
+    },
+    {
+      "key": "includeOutOfStock",
+      "type": "boolean",
+      "label": {
+        "en-US": "Include Out-of-Stock Items",
+        "zh-CN": "包含缺货商品",
+        "zh-HK": "包含缺貨商品"
+      },
+      "description": {
+        "en-US": "Keep out-of-stock SKUs in bigejia.json with status \"out_of_stock\". Disable to list only available items.",
+        "zh-CN": "保留库存为 0 的商品并标记为 out_of_stock；关闭后仅输出有货/快没了的商品。",
+        "zh-HK": "保留存貨為 0 的商品並標記為 out_of_stock；關閉後僅輸出有貨／快沒了的商品。"
+      },
+      "default": true
+    },
+    {
+      "key": "backorderAsInStock",
+      "type": "boolean",
+      "label": {
+        "en-US": "Treat Backorder Local SKUs as In Stock",
+        "zh-CN": "允许缺货预购的商品标为有货",
+        "zh-HK": "允許缺貨預購的商品標為有貨"
+      },
+      "description": {
+        "en-US": "When a local redeem-code SKU has 0 stock but allows backorder, emit in_stock without a stock number.",
+        "zh-CN": "当本地卡密库存为 0 但开启了缺货预购时，标记为 in_stock 且不提供 stock 字段。",
+        "zh-HK": "當本地兌換碼存貨為 0 但啟用了缺貨預購時，標記為 in_stock 且不提供 stock 欄位。"
+      },
+      "default": true
+    },
+    {
+      "key": "lowStockThreshold",
+      "type": "number",
+      "label": {
+        "en-US": "Low Stock Threshold Override",
+        "zh-CN": "低库存阈值覆盖",
+        "zh-HK": "低存貨閾值覆寫"
+      },
+      "description": {
+        "en-US": "0 uses each SKU's own lowStockThreshold (falling back to the store default). Positive values override all finite-stock SKUs.",
+        "zh-CN": "填 0 表示优先使用商品自身的低库存阈值并回退到商店默认值；填正整数则统一按该阈值判定 low_stock。",
+        "zh-HK": "填 0 表示優先使用商品自身的低存貨閾值並回退至商店預設值；填正整數則統一按該閾值判定 low_stock。"
+      },
+      "default": 0
+    },
+    {
+      "key": "includeCategories",
+      "type": "textarea",
+      "label": {
+        "en-US": "Allowed Category Slugs",
+        "zh-CN": "仅收录分类（白名单）",
+        "zh-HK": "僅收錄分類（白名單）"
+      },
+      "description": {
+        "en-US": "Optional comma- or newline-separated category slugs to include. Leave blank to include all categories.",
+        "zh-CN": "可选，逗号或换行分隔的分类 slug；留空表示不限制分类。",
+        "zh-HK": "可選，逗號或換行分隔的分類 slug；留空表示不限制分類。"
+      },
+      "placeholder": "ai-subscriptions, streaming",
+      "required": false
+    },
+    {
+      "key": "excludeCategories",
+      "type": "textarea",
+      "label": {
+        "en-US": "Excluded Category Slugs",
+        "zh-CN": "排除分类（黑名单）",
+        "zh-HK": "排除分類（黑名單）"
+      },
+      "description": {
+        "en-US": "Optional comma- or newline-separated category slugs to omit (e.g., ready-made accounts, SMS verification, KYC).",
+        "zh-CN": "可选，逗号或换行分隔的分类 slug（可用于排除成品号、接码、KYC 等不适合货名单的类目）。",
+        "zh-HK": "可選，逗號或換行分隔的分類 slug（可用於排除成品號、接碼、KYC 等不適合貨名單的類目）。"
+      },
+      "placeholder": "accounts, sms, kyc",
+      "required": false
+    },
+    {
+      "key": "excludeSkuIds",
+      "type": "textarea",
+      "label": {
+        "en-US": "Excluded SKU IDs",
+        "zh-CN": "排除的 SKU ID",
+        "zh-HK": "排除的 SKU ID"
+      },
+      "description": {
+        "en-US": "Optional comma- or newline-separated SKU IDs to hide from bigejia.json.",
+        "zh-CN": "可选，逗号或换行分隔的 SKU ID，不输出到 bigejia.json。",
+        "zh-HK": "可選，逗號或換行分隔的 SKU ID，不輸出至 bigejia.json。"
+      },
+      "required": false
+    }
+  ]
+}
