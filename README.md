@@ -1,6 +1,6 @@
 # misebako-bigejia
 
-External **Misebako** public feed plugin (`capabilities: ["feed"]`) that exports `/bigejia.json` (`bigejia.v1`) for [货名单 (hmd.ngo/apply)](https://hmd.ngo/apply).
+External **Misebako** public feed plugin (`capabilities: ["feed"]`) that exports `/bigejia.json` (`bigejia.v1`) for [HMD (hmd.ngo/apply)](https://hmd.ngo/apply).
 
 ## Features
 
@@ -25,7 +25,7 @@ pnpm run check
 
 ## Installation in Misebako
 
-1. Requires Misebako `>=0.1.44` with Plugin API v3 (`feed` capability).
+1. Requires Misebako Plugin API v3 (`feed` capability).
 2. Install via **Admin → System → Plugin Center** (GitHub, ZIP upload, or local `plugins/misebako-bigejia` folder).
 3. Configure optional filters (e.g., exclude non-subscription categories) and enable the plugin.
 4. Verify `https://<your-domain>/bigejia.json` and submit your store URL at `https://hmd.ngo/apply`.
